@@ -19,6 +19,7 @@ th[scope=colgroup]{text-align:center;font-weight:var(--font-semibold);border-inl
 #period{max-width:100%;flex-wrap:wrap}#period button{white-space:nowrap;padding-inline:var(--space-2)}
 .rule-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1) var(--space-3);margin-top:var(--space-2)}
 .rule-options label{display:flex;align-items:center;gap:var(--space-2);padding-block:var(--space-1);font-size:var(--text-sm);cursor:pointer}
+.rule-options label:has(input:disabled),.rule-options input:disabled{color:var(--color-text-disabled);cursor:not-allowed}
 .rule-options input{flex:none;width:var(--space-4);height:var(--space-4);margin:0;accent-color:var(--color-accent);cursor:pointer}
 #primaryRules input[type="radio"] {
   -webkit-appearance: none;
@@ -113,8 +114,10 @@ dialog.centered-modal .body{flex:0 1 auto;min-height:0;overscroll-behavior:conta
 <script>
 const $=id=>document.getElementById(id);
 const primaryFields=['ACOS目标','目标广告单量','目标广告销售额','目标日均花费'];
+const auxiliaryFields=[...primaryFields,'ACOS上限','CVR及格线','预算上限','TACOS','CPA','可售库存天数','可售库存件数'];
+const oldAuxiliaryKeys={'计划月销量':'目标广告单量','目标销售额':'目标广告销售额','目标花费':'目标日均花费'};
 const defs={'ACOS目标':'%','计划月销量':'件','目标销售额':'$','目标花费':'$','ACOS上限':'%','CVR及格线':'%','预算上限':'$','TACOS':'%','CPA':'$','可售库存天数':'天','可售库存件数':'件','目标广告单量':'单','目标广告销售额':'$','目标日均花费':'$'};
-const metricLabel=k=>({'ACOS目标':'目标ACOS','计划月销量':'目标销量','CVR及格线':'CVR基线'}[k]??k);
+const metricLabel=k=>({'ACOS目标':'目标ACOS','计划月销量':'目标销量','CVR及格线':'CVR基线','目标广告单量':'目标广告月销量','目标广告销售额':'目标广告月销售额'}[k]??k);
 const constraintKeys=['ACOS上限','CVR及格线','预算上限'];
 function goalRule(name,description,primary,constraints=constraintKeys){
  return {name,description,primary,constraints:[...constraints]};
@@ -192,6 +195,10 @@ for(const [id,goal] of Object.entries(oldCatalog??{})){
 }
 for(const goal of Object.values(catalog)){
  if(!goal.legacy && !primaryFields.includes(Object.keys(goal.primary)[0]))goal.primary={};
+ if(!goal.legacy){
+   const selected=new Set(goal.constraints.map(k=>oldAuxiliaryKeys[k]??k));
+   goal.constraints=auxiliaryFields.filter(k=>selected.has(k)&&!Object.hasOwn(goal.primary,k));
+ }
 }
 function goalName(id){return catalog[id]?.name??id}
 function escapeText(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
@@ -742,14 +749,14 @@ function openGoalRules(){
    rules.onchange=rules.oninput=updateFormula;
    $('ruleName').readOnly=Object.hasOwn(presets,id);
    function drawOptions(group,isPrimary){
-     const fields=isPrimary?primaryFields:Object.keys(defs).filter(k=>!primaryFields.slice(1).includes(k));
+     const fields=isPrimary?primaryFields:auxiliaryFields;
      group.innerHTML=fields.map(k=>{
        const checked=isPrimary?Object.hasOwn(goal.primary,k):goal.constraints.includes(k);
        return `<label><input type="${isPrimary?'radio':'checkbox'}" ${isPrimary?'name="primaryMetric" required':(Object.hasOwn(goal.primary,k)?'disabled':'')} value="${k}" ${isPrimary?`data-primary="${k}"`:''} ${checked?'checked':''}>${metricLabel(k)}</label>`;
      }).join('');
      group.onchange=e=>{
        const {value:k,checked}=e.target;
-       delete goal.primary[k];
+       if(!isPrimary&&Object.hasOwn(goal.primary,k))return;
        goal.constraints=goal.constraints.filter(c=>c!==k);
        if(checked){
          if(isPrimary)goal.primary={[k]:samplePrimaryValues[k]};
