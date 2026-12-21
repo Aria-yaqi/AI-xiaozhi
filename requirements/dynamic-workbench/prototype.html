@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>创作中心 · AI 小织</title>
+<link rel="stylesheet" href="../../shared.css"><script defer src="../../sidebar.js"></script>
+<style>
+[hidden]{display:none!important}
+.work{flex:1;min-width:0;overflow:auto;background:var(--color-bg-sidebar);font-size:var(--text-sm)}
+.work button,dialog button{font:inherit;color:inherit}
+.toolbar,.between,.inline,.crumb,.card-head,.filters,.legend{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.between,.toolbar,.card-head{justify-content:space-between}
+.toolbar{padding:var(--space-3) var(--content-padding);background:var(--surface);border-bottom:1px solid var(--line)}
+.crumb,.muted,small{color:var(--muted)}.crumb{font-size:var(--text-xs)}
+.ic{width:var(--space-4);height:var(--space-4);vertical-align:middle;flex:none}
+.control,.filter-btn,.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);border:1px solid var(--border);background:var(--surface);border-radius:var(--control-radius);min-height:var(--control-height);padding:0 var(--space-3);white-space:nowrap}
+.control:hover,.filter-btn:hover,.icon-btn:hover{background:var(--sunken)}
+.control.primary,.icon-btn.primary{color:var(--color-text-inverse);background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}.icon-btn{width:var(--control-height);padding:0}
+.work-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;padding-bottom:var(--space-6);background:var(--surface);border-bottom:1px solid var(--line)}
+.data-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);min-width:0}
+.card-head{padding:var(--space-4);border-bottom:1px solid var(--line)}
+h2,h3,h4{font-weight:var(--font-semibold)}.card-head h3{font-size:var(--text-base)}
+.chip,.status{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--text-xs);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--sunken);color:var(--text-2);white-space:nowrap}
+.success{color:var(--success);background:var(--success-soft)}.warn{color:var(--warning);background:var(--warning-soft)}.dot{height:var(--space-2);width:var(--space-2);background:currentColor;border-radius:50%}
+.binding{margin:0 var(--space-4) var(--space-4);background:var(--color-bg-sidebar);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-3)}
+.binding summary{cursor:pointer;font-weight:var(--font-medium)}.binding p{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);font-size:var(--text-xs);margin-top:var(--space-2)}
+dialog input[type=text]{width:100%;font:inherit;color:var(--text);padding:var(--space-2);background:var(--sunken);border:1px solid var(--border);border-radius:var(--radius-md)}
+.board{padding:var(--space-5);display:grid;gap:var(--space-4);min-width:0}.board h2{font-size:var(--text-xl);letter-spacing:var(--title-tracking)}
+.board small{font-size:var(--text-xs)}.board-top{display:grid;gap:var(--space-1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-3) 0}
+.stat{padding:0 var(--space-4);min-width:0}.stat+.stat{border-left:1px solid var(--line)}.stat strong{display:block;font:var(--font-semibold) var(--text-xl)/var(--leading-normal) var(--font-sans);font-variant-numeric:tabular-nums}
+.filter{position:relative}.filter-btn{min-height:var(--filter-trigger-height);border-radius:var(--filter-trigger-radius);font-size:var(--text-xs)!important}
+.filter-btn.open,.filter-btn.on{border-color:var(--accent)}.filter-btn.open{box-shadow:0 0 0 var(--tabs-track-padding) var(--color-focus-ring)}
+.pop{position:absolute;top:calc(100% + var(--filter-popover-gap));left:0;z-index:4;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-md);border-radius:var(--filter-popover-radius);padding:var(--space-1);min-width:100%;width:max-content}
+.member-picker .filter-btn{width:100%;justify-content:space-between}.member-picker .pop{width:100%;max-height:min(32vh,var(--sidebar-width));overflow:auto}.member-picker summary{cursor:pointer;padding:var(--space-2);font-weight:var(--font-medium)}.member-picker .pop button{padding-inline-start:var(--space-8)}
+.pop button{display:block;width:100%;text-align:left;padding:var(--space-2);border-radius:var(--radius-sm)}.pop button:hover,.pop button[aria-pressed=true]{background:var(--sunken)}
+.data-card{border-color:var(--line);overflow:hidden}.legend{font-size:var(--text-xs);color:var(--muted)}.legend i{width:var(--space-4);height:var(--tabs-track-padding);background:var(--color-chart-teal)}
+.chart{padding:var(--space-3) var(--space-4) var(--space-2)}.chart svg{display:block;width:100%;height:calc(var(--space-16)*1.8)}.axis{display:flex;justify-content:space-between;color:var(--muted);font:var(--text-xs) var(--font-mono)}
+.scroll-table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:var(--space-3);font-size:var(--text-xs);border-bottom:1px solid var(--line)}th{background:var(--color-bg-sidebar);color:var(--muted);font-weight:var(--font-medium)}tbody tr:last-child td{border:0}td b,td small{display:block}td b{font:var(--font-medium) var(--text-xs) var(--font-mono)}td small{margin-top:var(--space-1)}
+.link{display:inline-flex;align-items:center;gap:var(--space-1);text-decoration:underline;text-underline-offset:var(--space-1)}
+.work[data-page-id="P002"]{background:var(--surface)}
+.live-body{padding:var(--space-5) var(--content-padding) var(--space-8)}
+.live-body .board{padding:0}
+.work .project-tabs{flex-wrap:nowrap}.project-tabs .tabs{min-width:0}.project-tabs .tab-btn{flex:none}.project-tabs .chip{flex:none}
+@media(max-width:680px){.live-body{padding:var(--space-4)}}
+
+dialog{position:fixed;margin:auto;padding:var(--space-6);width:min(var(--schedule-dialog-width),calc(100vw - var(--space-8)));max-height:85vh;overflow:auto;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);font:var(--text-sm)/var(--leading-relaxed) var(--font-sans)}
+dialog::backdrop{background:var(--color-overlay)}dialog h2{font-size:var(--text-xl)}.dialog-body{display:grid;gap:var(--space-4);margin-top:var(--space-4)}.dialog-body label{display:block}.dialog-body input{margin-top:var(--space-1)}.dialog-actions{display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
+.record,.project-choice,.value-box{padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md)}.project-choice{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%}.value-box{background:var(--sunken)}.value-box strong{display:block;font-size:var(--text-xl)}.checks{display:flex;gap:var(--space-4);flex-wrap:wrap}.empty{padding:var(--space-6);text-align:center;color:var(--muted)}
+@media(max-width:1150px){.board{padding:var(--space-3)}.stat{padding:0 var(--space-2)}}
+@media(max-width:930px){.work-head,.toolbar{padding-inline:var(--space-4)}}
+@media(max-width:680px){.work-head{padding-bottom:var(--space-4)}.stat strong{font-size:var(--text-base)}.stat small{overflow-wrap:anywhere}}
+.board{grid-template-columns:minmax(0,1fr)}.report-note{padding:var(--space-4);line-height:var(--leading-relaxed)}
+
+.project-name-form{display:grid;gap:var(--space-5)}
+.managed-project{display:flex;align-items:center;gap:var(--space-2);border-bottom:1px solid var(--line);padding-block:var(--space-2)}
+.managed-project .project-choice{flex:1;min-width:0;justify-content:flex-start;gap:var(--space-3);padding:var(--space-2);border:0;overflow-wrap:anywhere}
+.project-state-line{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-1)}.managed-project small{display:block}.managed-project a:hover,.project-actions button:hover{background:var(--sunken)}
+.project-actions{display:flex;flex-wrap:wrap;gap:var(--space-1)}.project-actions button{padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm)}
+.project-actions .delete-link{color:var(--color-error)}.control.delete-confirm{color:var(--color-text-inverse);background:var(--color-error);border-color:var(--color-error)}
+.empty .control{margin-top:var(--space-3)}
+.project-chat{overflow:hidden;background:var(--surface)}
+.project-switcher{display:grid;gap:var(--space-1)}
+.project-switcher .project-choice{gap:var(--space-3);padding:var(--space-2) var(--space-3);border:0;overflow-wrap:anywhere}
+.project-switcher .project-choice:hover,.project-switcher [aria-current="page"]{background:var(--sunken)}
+.manage-projects{margin-inline-start:auto;flex:none}.project-title{display:inline-flex;align-items:center;gap:var(--space-2);max-width:78%;overflow-wrap:anywhere}
+.project-thread{width:100%;max-width:calc(var(--space-24)*8);margin:0 auto;display:flex;flex-direction:column;gap:var(--space-6);min-height:100%}
+.project-thread .msg-bubble{min-width:0}.turn-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.project-result{width:100%;text-align:left}.result-open{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:var(--text-xs)}
+.project-paper{height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+.project-welcome{margin:auto;text-align:center}.project-welcome h2{font-size:var(--text-2xl)}.project-welcome p{margin-top:var(--space-2);color:var(--muted)}
+#filename:not(:empty){display:block;margin-bottom:var(--space-2)}
+@media(max-width:680px){.project-chat .messages{padding:var(--space-4) var(--space-3)}.project-chat .input-wrap{padding:var(--space-3)}.project-result .artifact-result-main{flex-wrap:wrap}.project-chat .artifact-toolbar{flex-wrap:wrap}}
+.project-list-dialog{width:min(calc(var(--schedule-dialog-width) + var(--space-24)*2),calc(100vw - var(--space-6)))}
+.project-times{display:block;color:var(--muted);font-size:var(--text-xs);margin-top:var(--space-2)}.source-tools{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2);font-size:var(--text-xs);color:var(--muted)}
+.module-context{margin-bottom:var(--space-2)}.artifact-toolbar-actions{flex-wrap:wrap}#pickModule[aria-pressed=true]{background:var(--color-accent-subtle);color:var(--accent);box-shadow:inset 0 0 0 1px var(--border)}#pickModule .ic{width:var(--space-5);height:var(--space-5)}
+[data-module]:has(.module-target){position:relative;outline:1px dashed var(--border)}
+.module-target{position:absolute;inset:0;width:100%;height:100%;z-index:4;border-radius:inherit;cursor:crosshair}.module-target:hover,.module-target:focus-visible{outline:var(--focus-outline);outline-offset:calc(-1 * var(--focus-offset));background:var(--color-focus-ring)}
+.stats>h3{grid-column:1/-1;padding-inline:var(--space-4)}
+@media(max-width:680px){.managed-project{flex-wrap:wrap}.managed-project .project-choice{flex-basis:100%}}
+</style></head><body><div class="app"><aside class="sidebar" data-shared-sidebar data-page="projects" aria-label="主导航"></aside><main class="work" id="work"></main></div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="between"><h2 id="modalTitle"></h2><button class="icon-btn" aria-label="关闭" onclick="modal.close()">×</button></div><div class="dialog-body" id="dialogBody"></div></dialog>
+<input hidden type="file" id="upload" accept=".html,.htm,.md,.markdown,.docx">
+<script id="requirement-metadata" type="application/json">
+{"requirementId":"REQ-dynamic-workbench","requirementSlug":"dynamic-workbench","requirementName":"动态工作台","background":"客户成功在固定客户空间内搭建并发布工作台，运营按诊断调整广告预算。","pages":[{"id":"P001","name":"创作中心"},{"id":"P002","name":"运营工作台"}],"features":[{"id":"F006","name":"独立项目切换","pageIds":["P002"],"summary":"在运营端通过顶部页签切换独立发布的项目"},{"id":"F001","name":"客户空间项目","pageIds":["P001"],"summary":"通过项目名称切换项目，在项目管理中新建、重命名、删除项目，按组织架构编辑可见人员，并查看草稿或已发布状态"},{"id":"F002","name":"对话生成与迭代","pageIds":["P001"],"summary":"文字或 HTML 起步"},{"id":"F003","name":"接口绑定与发布","pageIds":["P001"],"summary":"检查接口能力，使用项目名称发布工作台，按组织架构选择可见人员"},{"id":"F004","name":"广告数据预览与筛选","pageIds":["P001","P002"],"summary":"筛选 ASIN 并刷新指标"},{"id":"F005","name":"诊断与预算调整","pageIds":["P001","P002"],"summary":"预览试算或正式执行并展示回执"},{"id":"F007","name":"项目容量与排序","pageIds":["P001","P002"],"summary":"每租户十个项目，发布后沿用项目顺序"},{"id":"F008","name":"需求附件与接口清单","pageIds":["P001"],"summary":"查看已提供的接口，以 HTML、MD 或 DOCX 辅助生成示例"},{"id":"F009","name":"指定模块修改","pageIds":["P001"],"summary":"在预览中选择模块并通过对话修改"}]}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iconPaths={selectModule:'<path d="M8 3H6a3 3 0 0 0-3 3v2m0 4v2m0 4v1a2 2 0 0 0 2 2h2m5-18h2m4 0h1a2 2 0 0 1 2 2v2"/><path d="m10 10 4 11 2-5 5-2z"/>',code:'<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',folder:'<path d="M3 7V5h7l2 2h9v13H3z"/>',screen:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>',arrow:'<path d="M12 19V5m-7 7 7-7 7 7"/>',attach:'<path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9"/>',down:'<path d="m6 9 6 6 6-6"/>',send:'<path d="m21 3-7 18-4-8-8-4 19-6Zm-11 10L21 3"/>',check:'<path d="m4 12 5 5L20 6"/>',shop:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3m-13 5h18"/>',layers:'<path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5m-20 4 10 5 10-5"/>'};
+function icon(k){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPaths[k]+'</svg>'}
+const key='xz-workbench-projects-v2', params=new URLSearchParams(location.search), live=params.get('view')==='live';
+const kinds = {
+  overview:{name:'工作台',heading:'投放概览',intro:'按店铺查看投放指标、花费趋势和重点 ASIN。',prompt:'按店铺汇总广告表现，帮我找到值得关注的 ASIN。'},
+  weekly:{name:'周报',heading:'本周投放回顾',intro:'查看本周投放表现，按店铺对比上周花费。',prompt:'帮我生成微诚周报，按店铺对比本周和上周的广告花费。'},
+  products:{name:'商品诊断',heading:'商品表现',intro:'查看 ASIN 诊断，核对预算建议并跟踪执行回执。',prompt:'按关注级别查看 ASIN，诊断哪些广告活动值得追加预算。'}
+};
+function load(k,base){try{return JSON.parse(localStorage.getItem(k))??base}catch{return base}}
+function demoTurns(kind){return [['user',kinds[kind].prompt],['ai','已生成「'+kinds[kind].name+'」项目草稿。'+kinds[kind].intro]]}
+function standaloneProjects(){
+  const old=load('xz-workbench-projects-v1',[]);
+  const result=[];
+  for (const project of old){
+    const {pages=[],live:release,...draft}=project;
+    const main=pages[0]||{type:'overview'};
+    const {pages:publishedPages=[],...snapshot}=release||{};
+    const normalize=name=>project.id==='weicheng'&&['广告优化工作台','广告项目工作台'].includes(name)?'工作台':name;
+    const standalone={...draft,name:normalize(draft.name),kind:main.type,live:release?{...snapshot,name:normalize(snapshot.name),kind:publishedPages[0]?.type||main.type}:null};
+    if(project.id==='weicheng') standalone.turns=standalone.turns.map(([role,msg])=>[role,msg.startsWith('已生成工作台、周报和商品诊断三个页面')?demoTurns('overview')[1][1]:msg]);
+    result.push(standalone);
+    const extraIds=new Set([...pages.slice(1),...publishedPages.slice(1)].map(sheet=>sheet.id));
+    for(const id of extraIds){
+      const saved=publishedPages.find(sheet=>sheet.id===id);
+      const sheet=pages.find(sheet=>sheet.id===id)||saved;
+      result.push({...draft,id:project.id+'-'+id,name:sheet.name,kind:sheet.type,turns:demoTurns(sheet.type),action:sheet.type!=='weekly'&&draft.action,live:saved?{...snapshot,name:saved.name,kind:saved.type,action:saved.type!=='weekly'&&snapshot.action}:null});
+    }
+  }
+  for(const [kind,spec] of Object.entries(kinds)){
+    const id=kind==='overview'?'weicheng':'weicheng-'+kind;
+    if(result.some(item=>item.id===id))continue;
+    const config={name:spec.name,kind,level:true,action:kind!=='weekly'};
+    result.push({...config,id,createdAt:'2026-12-01T01:30:00Z',updatedAt:'2026-12-07T02:00:00Z',ready:true,write:true,turns:demoTurns(kind),live:{...config,v:1,members:['微诚运营组']}});
+  }
+  return result;
+}
+let projects=load(key,null)??standaloneProjects();
+let projectId=params.get('project')||'weicheng';
+const oldSheet=new URLSearchParams(location.hash.slice(1)).get('page');
+if(oldSheet&&projects.some(x=>x.id===projectId+'-'+oldSheet)){
+  projectId+='-'+oldSheet;
+  const migratedUrl=new URL(location.href);migratedUrl.hash='';migratedUrl.searchParams.set('project',projectId);history.replaceState(null,'',migratedUrl);
+}
+let p=projects.find(x=>x.id===projectId);
+if(!params.has('project'))p=live?projects.find(item=>item.live):projects[0];
+const internal=params.get('role')!=='member';
+const limit=10;
+function displayTime(value){return value?new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'未记录'}
+function projectTabs(){
+  const links=projects.filter(item=>item.live).map(item=>{
+    const selected=item.id===p.id;
+    return '<a data-shared-navigation class="tab-btn'+(selected?' active':'')+'" '+(selected?'aria-current="page"':'')+' href="'+esc(url(item.id,true))+'">'+esc(item.name)+'</a>';
+  });
+  return '<nav class="tabs-bar project-tabs" data-feature-id="F006" aria-label="已发布项目"><div class="tabs">'+links.join('')+'</div><span class="chip success">已发布 v'+p.live.v+'</span></nav>';
+}
+document.querySelector('aside').dataset.page=live?'workbench':'projects';
+function save(item=p,creating=false){
+  const latest=load(key,null)??projects.slice();
+  const index=latest.findIndex(entry=>entry.id===item.id);
+  if(index<0&&!creating){location.reload();return}
+  if(creating&&latest.length>=limit){projects=latest;showProjects();return false}
+  item.updatedAt=new Date().toISOString();
+  if(creating)item.createdAt=item.updatedAt;
+  if(creating)latest.push(item);else latest[index]=item;
+  localStorage.setItem(key,JSON.stringify(latest));return true;
+}
+function url(id,isLive=false){let u=new URL(location.href);u.hash='';u.searchParams.set('project',id);if(isLive)u.searchParams.set('view','live');else u.searchParams.delete('view');u.searchParams.set('sidebar',document.documentElement.dataset.sidebarCollapsed==='true'?'collapsed':'expanded');return u.href}
+function dlg(name,html){$('modal').classList.remove('project-list-dialog');$('modalTitle').textContent=name;$('dialogBody').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
+const source=[
+ ['B0D8K2M4Q1','桌面收纳架','美国旗舰店','优先关注',100,120,12.4,324],
+ ['B0CK7P3N82','便携阅读灯','美国旗舰店','持续观察',75,85,19.6,216],
+ ['B0F2T6H9A5','折叠笔记本支架','英国旗舰店','优先关注',80,96,14.2,268],
+ ['B0DP4L8W63','可调显示器支架','英国旗舰店','持续观察',60,72,22.1,152]
+];
+const filters={shop:[],level:[],period:'近 7 天'};let opened='',fileName='',fileTitle='',instruction='';
+const choices={shop:['美国旗舰店','英国旗舰店'],period:['近 7 天','近 14 天'],level:['优先关注','持续观察']};
+function cfg(){return live?p.live:p}
+function projectState(item){
+  const published=item.live;
+  const matches=published && ['kind','level','action','templateRevision'].every(field=>item[field]===published[field]);
+  return matches&&JSON.stringify(item.modules||{})===JSON.stringify(published.modules||{})?'已发布':'草稿';
+}
+function projectBadge(item){
+  const state=projectState(item);
+  return '<span class="status '+(state==='已发布'?'success':'')+'">'+state+'</span>';
+}
+function versionLabel(item){
+  if(!item.live)return '';
+  return projectState(item)==='已发布'?'v'+item.live.v:'线上 v'+item.live.v;
+}
+function showProjectSwitcher(){
+  const rows=projects.map(item=>{
+    const current=item.id===p.id;
+    return `<a class="project-choice" href="${esc(url(item.id))}" ${current?'aria-current="page"':''}>
+      <span>${esc(item.name)}</span>${current?icon('check'):''}
+    </a>`;
+  }).join('');
+  dlg('切换项目',`<nav class="project-switcher" aria-label="项目列表" data-feature-id="F001">${rows}</nav>`);
+  const current=$('dialogBody').querySelector('[aria-current="page"]');
+  if(current){
+    current.onclick=event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();$('modal').close()}};
+    current.focus();
+  }
+}
+function showProjects(){
+  const rows=projects.map((item,index)=>`<div class="managed-project" data-id="${esc(item.id)}">
+    <a class="project-choice" href="${esc(url(item.id))}">${icon('folder')}<span><strong>${esc(item.name)}</strong><span class="project-state-line">${projectBadge(item)}<small>${item.live?versionLabel(item):'未发布'}</small></span><span class="project-times">创建 ${displayTime(item.createdAt)}　·　上次调整 ${displayTime(item.updatedAt)}</span><small>可见人员 · ${releaseMembers(projectMembers(item)).map(person=>esc(person.name)).join('、')||'未设置'}</small></span></a>
+    <div class="project-actions"><button data-action="up" aria-label="上移" ${index===0?'disabled':''}>↑</button><button data-action="down" aria-label="下移" ${index===projects.length-1?'disabled':''}>↓</button><button data-action="members">编辑可见人员</button><button data-action="rename">重命名</button><button class="delete-link" data-action="delete">删除</button></div>
+  </div>`).join('');
+  dlg('项目管理','<div class="between"><small>微诚客户空间 · 内部项目</small><span class="chip">'+projects.length+' / '+limit+' 个项目</span></div><div id="projectList" data-feature-id="F001 F007">'+rows+'</div><button class="control primary" onclick="newProject()" '+(projects.length>=limit?'disabled':'')+'>'+(projects.length>=limit?'项目数已达上限（10 个）':'＋ 新建项目')+'</button>');
+  $('modal').classList.add('project-list-dialog');
+  $('projectList').onclick=event=>{
+    const button=event.target.closest('[data-action]');
+    if(!button)return;
+    const item=projects.find(entry=>entry.id===button.closest('[data-id]').dataset.id);
+    if(['up','down'].includes(button.dataset.action)){
+      const latest=load(key,projects.slice()),from=latest.findIndex(entry=>entry.id===item.id),to=from+(button.dataset.action==='up'?-1:1);
+      if(from<0||to<0||to>=latest.length)return;
+      const [moved]=latest.splice(from,1);latest.splice(to,0,moved);moved.updatedAt=new Date().toISOString();
+      localStorage.setItem(key,JSON.stringify(latest));projects=latest;p=latest.find(entry=>entry.id===p?.id);showProjects();return;
+    }
+    if(button.dataset.action==='rename')projectNameForm(item);
+    else if(button.dataset.action==='members')editProjectMembers(item);
+    else if(button.dataset.action==='delete')confirmDelete(item);
+  };
+}
+function newProject(){projectNameForm(null)}
+function projectNameForm(item){
+  dlg(item?'重命名项目':'新建项目',`<form class="project-name-form">
+    <label>项目名称<input type="text" id="newName" required maxlength="40" value="${esc(item?.name||'')}" placeholder="例如：微诚广告复盘"></label>
+    <div class="dialog-actions"><button type="button" class="control" onclick="showProjects()">取消</button><button type="submit" class="control primary">${item?'保存名称':'创建项目'}</button></div>
+  </form>`);
+  const field=$('newName');field.focus();field.select();
+  field.oninput=()=>field.setCustomValidity('');
+  field.form.onsubmit=event=>{
+    event.preventDefault();const name=field.value.trim();
+    if(!name){field.setCustomValidity('请输入项目名称');field.reportValidity();return}
+    if(item){
+      const latest=load(key,projects).find(entry=>entry.id===item.id);
+      if(!latest){location.reload();return}
+      if(latest.live)latest.live.name=name;
+      latest.name=name;Object.assign(item,latest);save(item);
+      render();showProjects();return;
+    }
+    const project={id:'project-'+crypto.randomUUID(),name,turns:[],ready:false,write:false,action:true,level:true};
+    if(save(project,true))location.href=url(project.id);
+  };
+}
+function confirmDelete(item){
+  dlg('删除项目',`<p>确定删除「<strong>${esc(item.name)}</strong>」？项目对话和草稿将一并删除。${item.live?'已发布的工作台也将下线，原访问地址随即失效。':''}</p>
+    <div class="dialog-actions"><button class="control" onclick="showProjects()">取消</button><button class="control delete-confirm" id="deleteProject">确认删除</button></div>`);
+  $('deleteProject').onclick=()=>{
+    const remaining=load(key,projects).filter(entry=>entry.id!==item.id);
+    localStorage.setItem(key,JSON.stringify(remaining));
+    if(item.id===p?.id){
+      const target=new URL(location.href);target.searchParams.delete('project');target.hash='';
+      location.replace(target.href);return;
+    }
+    projects=remaining;p=projects.find(entry=>entry.id===p?.id);showProjects();
+  };
+}
+let previewOpen=false;
+function togglePreview(open){
+  if(!p.ready)return;
+  previewOpen=open;if(!open)picking=false;
+  $('projectChat').classList.toggle('artifact-open',open);
+  if(open){$('pickModule').title='选择模块';$('pickModule').setAttribute('aria-pressed','false');drawBoard();$('closePreview').focus()}
+  else{$('resultCard')?.focus({preventScroll:true})}
+}
+function artifactCard(){
+  return '<button type="button" class="artifact-result-card project-result" id="resultCard" aria-label="打开项目预览" onclick="togglePreview(true)"><span class="artifact-result-main"><span class="artifact-result-icon">'+icon('screen')+'</span><span class="artifact-result-copy"><strong>'+esc(p.name)+'</strong><span>交互式工作台 · '+projectState(p)+'</span></span><span class="result-open">打开预览 →</span></span></button>';
+}
+function chatTurns(){
+  if(!p.turns.length)return '<div class="project-welcome"><h2>你想在这个项目里搭建什么？</h2><p>描述你的需求，或附上需求文档开始搭建。</p></div>';
+  const lastAssistant=p.turns.map(turn=>turn[0]).lastIndexOf('ai');
+  return p.turns.map(([role,message],index)=>{
+    const user=role==='user',result=p.ready&&index===lastAssistant?artifactCard():'';
+    return '<div class="message-row '+(user?'user':'assistant')+'"><div class="msg-avatar '+(user?'user':'ai')+'">'+(user?'程':'织')+'</div><div class="msg-bubble"><div class="turn-text">'+esc(message)+'</div>'+result+'</div></div>';
+  }).join('');
+}
+function renderProjectChat(){
+  $('work').classList.add('project-chat');
+  $('work').innerHTML='<div id="projectChat" class="chat-workspace'+(previewOpen?' artifact-open':'')+'">'+
+    '<section class="chat-column" data-feature-id="F001 F002"><header class="chat-topbar"><button class="chat-topbar-title project-title" aria-label="切换项目" title="切换项目" aria-haspopup="dialog" onclick="showProjectSwitcher()">'+icon('folder')+esc(p.name)+icon('down')+'</button>'+projectBadge(p)+'<button class="control manage-projects" onclick="showProjects()">项目管理</button></header>'+
+    '<div class="messages" id="thread"><div class="project-thread">'+chatTurns()+'</div></div>'+
+    '<div class="input-wrap"><div class="source-tools" data-feature-id="F008"><button class="link" onclick="showCatalog()">可用接口</button><small id="filename"></small></div>'+(selectedModule?'<button class="chip module-context" title="移除选区" onclick="clearModule()">选区 · '+moduleNames[selectedModule]+' ×</button>':'')+'<div class="input-bar"><button class="input-btn" onclick="upload.click()" aria-label="添加需求附件（HTML、Markdown、Word）" title="添加需求附件（HTML、Markdown、Word）">'+icon('attach')+'</button><textarea id="prompt" rows="1" aria-label="搭建需求" placeholder="'+(selectedModule?'例如：标题改为本周重点':p.ready?'继续调整这个项目…':'描述项目需求…')+'"></textarea><button class="input-btn send" aria-label="发送需求" onclick="send()">'+icon('arrow')+'</button></div></div></section>'+
+    '<aside class="artifact-panel" aria-label="项目预览"><header class="artifact-toolbar"><div class="artifact-identity"><span class="artifact-file-icon">'+icon('code')+'</span><div><strong>'+esc(p.name)+'</strong><span>交互式工作台 · '+projectState(p)+(p.live?' · '+versionLabel(p):'')+'</span></div></div><div class="artifact-toolbar-actions"><button class="artifact-icon-btn" data-feature-id="F009" aria-label="选择模块" title="选择模块" id="pickModule" aria-pressed="'+picking+'" onclick="pickModule()">'+icon('selectModule')+'</button><button class="control primary" data-feature-id="F003" onclick="publishDialog()">发布工作台</button><button id="closePreview" class="artifact-icon-btn" aria-label="关闭预览" title="关闭预览" onclick="togglePreview(false)">×</button></div></header><div class="artifact-canvas"><div class="project-paper"><div class="board" id="board"></div>'+bindings()+'</div></div></aside></div>';
+  const prompt=$('prompt');
+  prompt.value=instruction;
+  $('filename').textContent=fileName;
+  prompt.oninput=e=>instruction=e.target.value;
+  prompt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+  if(previewOpen)drawBoard();
+  const thread=$('thread');thread.scrollTop=thread.scrollHeight;
+}
+function render(){
+  if(!internal&&!live){$('work').innerHTML='<div class="empty"><h2>创作中心仅对内部工作人员开放</h2><a class="control" href="'+esc(url(projects.find(item=>item.live)?.id||'',true))+'">打开工作台</a></div>';return}
+  if(!p||(live&&!p.live)){
+    const label=live?'当前地址没有已发布的工作台。':projects.length?'该项目已删除或不存在。':'还没有项目';
+    const entry=new URL(location.href);entry.searchParams.delete('project');entry.hash='';
+    const action=live?(projects.some(item=>item.live)?'<a class="control" href="'+esc(entry.href)+'">查看其他工作台</a>':''):(projects.length?'<button class="control" onclick="showProjects()">项目管理</button>':'<button class="control primary" onclick="showProjects()">项目管理</button>');
+    $('work').innerHTML='<div class="empty"><p>'+label+'</p>'+action+'</div>';return;
+  }
+  document.title=p.name+' · AI 小织';
+  $('work').dataset.pageId=live?'P002':'P001';
+  if(!live){renderProjectChat();return}
+  $('work').innerHTML='<header class="page-header page-header-row"><div><h1 class="page-title">工作台</h1><p class="page-subtitle">微诚客户空间</p></div><small class="muted">示例数据 · 本地演示</small></header>'+projectTabs()+'<div class="tab-divider"></div><div class="live-body"><section class="board" id="board"></section></div>';
+  const active=document.querySelector('.project-tabs [aria-current]');
+  const track=active.parentElement;
+  if(active.getBoundingClientRect().right>track.getBoundingClientRect().right)track.scrollLeft+=active.getBoundingClientRect().right-track.getBoundingClientRect().right;
+  drawBoard();
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&previewOpen&&!$('modal').open&&!event.target.closest('.filter'))togglePreview(false);
+});
+function unavailableApi(request){
+  const match=request.match(/(?:调用|绑定|接入|新增)\s*[「“]([^」”]+)[」”]\s*接口/);
+  return match&&!catalog.some(([name])=>name===match[1])?match[1]:null;
+}
+const catalog=[['广告指标与 ASIN 明细','查询','按店铺、日期与关注级别读取授权数据'],['店铺周度投放汇总','查询','对比本周与上周的广告花费'],['广告活动诊断','查询','查看活动诊断和预算建议'],['广告活动预算写入','执行','确认后调整活动日预算']];
+function showCatalog(){dlg('可用接口清单','<p class="muted">微诚客户空间 · 示例清单。页面仅可绑定已提供的接口。</p>'+catalog.map(([name,type,usage])=>'<div class="record"><div class="between"><strong>'+name+'</strong><span class="chip">'+(type==='执行'&&!p.write?'待接入':type)+'</span></div><small>'+usage+'</small></div>').join(''))}
+function clearModule(){selectedModule='';renderProjectChat()}
+function bindings(){if(!p.ready)return '';if(p.kind==='weekly')return '<details class="binding" data-feature-id="F003"><summary>接口绑定</summary><p>店铺周度投放汇总 <span class="status success">已接入</span></p></details>';return '<details class="binding" data-feature-id="F003"><summary>接口绑定</summary><p>广告指标与 ASIN 明细 <span class="status success">已接入</span></p><p>广告活动诊断 <span class="status success">已接入</span></p>'+(p.action?'<p>广告活动预算写入 <span class="status '+(p.write?'success':'warn')+'">'+(p.write?'已接入':'待研发接入')+'</span></p>':'')+'</details>'}
+// Read only the document body from Word's ZIP container.
+async function readWord(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
+  let end=bytes.length-22;
+  while(end>=Math.max(0,bytes.length-65557)&&view.getUint32(end,true)!==0x06054b50)end--;
+  if(end<0||view.getUint32(end,true)!==0x06054b50)throw Error('invalid Word file');
+  let pos=view.getUint32(end+16,true);
+  const decoder=new TextDecoder();
+  while(pos+46<=end&&view.getUint32(pos,true)===0x02014b50){
+    const n=view.getUint16(pos+28,true),extra=view.getUint16(pos+30,true),comment=view.getUint16(pos+32,true);
+    if(decoder.decode(bytes.subarray(pos+46,pos+46+n))==='word/document.xml'){
+      const offset=view.getUint32(pos+42,true),method=view.getUint16(pos+10,true);
+      const start=offset+30+view.getUint16(offset+26,true)+view.getUint16(offset+28,true);
+      const packed=bytes.slice(start,start+view.getUint32(pos+20,true));
+      if(view.getUint32(pos+24,true)>8000000)throw Error('large document');
+      const xml=method===0?decoder.decode(packed):await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      const doc=new DOMParser().parseFromString(xml,'application/xml');
+      return Array.from(doc.getElementsByTagNameNS('*','t'),node=>node.textContent).join(' ');
+    }
+    pos+=46+n+extra+comment;
+  }
+  throw Error('missing Word body');
+}
+let attachmentTicket=0,readingAttachment=false;
+$('upload').onchange=async event=>{
+  const file=event.target.files[0];if(!file)return;
+  event.target.value='';
+  const ticket=++attachmentTicket;
+  fileName=fileTitle='';readingAttachment=true;$('filename').textContent='读取附件中…';
+  try{
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(!['docx','md','markdown','html','htm'].includes(ext))throw Error('unsupported');
+    let content=ext==='docx'?await readWord(file):await file.text();
+    if(['html','htm'].includes(ext))content=new DOMParser().parseFromString(content,'text/html').documentElement.textContent;
+    if(ticket!==attachmentTicket)return;
+    fileName=file.name;fileTitle=content.trim().slice(0,12000);
+    $('filename').textContent='已附上 '+file.name;
+  }catch{
+    if(ticket===attachmentTicket)$('filename').textContent='无法读取附件，请使用 HTML、Markdown 或 Word（.docx）文件。';
+  }finally{if(ticket===attachmentTicket)readingAttachment=false}
+};
+const moduleNames={heading:'页面标题',filters:'筛选区',stats:'指标摘要',trend:'广告花费趋势',products:'ASIN 诊断',review:'本周投放回顾',stores:'分店铺周报'};
+let picking=false,selectedModule='';
+function decorateModules(board){
+  const settings=cfg().modules||{};
+  for(const el of board.querySelectorAll(':scope > [data-module]')){
+    const id=el.dataset.module,edit=settings[id]||{};
+    if(edit.title){
+      let heading=el.querySelector('h2,h3');
+      if(!heading){heading=document.createElement('h3');el.prepend(heading)}
+      heading.textContent=edit.title;
+    }
+    if(!live&&picking){
+      const target=document.createElement('button');
+      target.className='module-target';target.setAttribute('aria-label','选中'+moduleNames[id]);
+      target.onclick=()=>selectModule(id);
+      el.append(target);
+    }
+  }
+  if(settings.first){
+    const first=board.querySelector('[data-module="'+CSS.escape(settings.first)+'"]');
+    const content=board.querySelector('[data-content]');
+    if(first&&content)board.insertBefore(first,content);
+  }
+}
+function pickModule(){
+  picking=!picking;
+  $('pickModule').setAttribute('aria-pressed',String(picking));
+  $('pickModule').title=picking?'取消选择模块':'选择模块';
+  drawBoard();
+}
+function selectModule(id){
+  selectedModule=id;picking=false;
+  if(matchMedia('(max-width:820px)').matches)previewOpen=false;
+  renderProjectChat();$('prompt').focus();
+}
+function applyModuleChange(message){
+  const id=selectedModule,name=moduleNames[id];
+  const title=message.match(/(?:标题|名称)?(?:改成|改为|改名为|命名为)[「“"\s]*([^」”"\n]+?)[」”"。\s]*$/);
+  const modules={...p.modules};
+  if(title){
+    modules[id]={...modules[id],title:title[1].slice(0,60)};
+  }else if(/置顶|移到最前|移到顶部/.test(message)&&!['heading','filters'].includes(id)){
+    modules.first=id;
+  }else{
+    return '已记录对「'+name+'」的修改意见。当前演示可输入“标题改为…”或将内容模块移到最前。';
+  }
+  p.modules=modules;
+  return '已更新「'+name+'」，可在预览中检查调整结果。';
+}
+function send(){if(readingAttachment)return;const msg=instruction.trim();if(!msg&&!fileName)return;const unavailable=unavailableApi(msg+' '+fileTitle);
+if(unavailable){
+  p.turns.push(['user',[msg,fileName].filter(Boolean).join('\n')],['ai','当前接口清单没有「'+unavailable+'」。请从“可用接口”中选择能力，或待研发登记后继续搭建。']);
+  instruction=fileName=fileTitle='';save();render();return;
+}
+const firstBuild=!p.ready;let reply='';if(!p.kind){const request=msg+' '+fileTitle+' '+p.name;p.kind=/周报|每周|周度/.test(request)?'weekly':/诊断/.test(request)?'products':'overview';p.action=p.kind!=='weekly'}
+if(selectedModule){
+  if(!msg)return;
+  const id=selectedModule;
+  reply=applyModuleChange(msg);p.turns.push(['user','选区 · '+moduleNames[id]+'\n'+msg+(fileName?'\n'+fileName:'')],['ai',reply]);
+  selectedModule=fileTitle=fileName=instruction='';save();previewOpen=true;render();return;
+}
+if(fileName)p.templateRevision=crypto.randomUUID();
+if(!p.ready||fileName){p.ready=true;reply='已生成「'+kinds[p.kind].name+'」草稿，可预览查询结果。';if(fileName)reply='已参考「'+fileName+'」生成'+kinds[p.kind].name+'示例，可在预览中核对。'}
+if(/(移除|去掉|隐藏|取消).*(执行|预算|动作)|只读/.test(msg)){p.action=false;reply='已移除预算执行动作，草稿保留指标和诊断。'}
+else if(/(恢复|添加|开启).*(预算|执行)/.test(msg)){p.action=true;reply='已恢复预算动作，发布前将检查写接口。'}
+if(/关注级别/.test(msg)){p.level=!/(移除|去掉|隐藏|取消)/.test(msg);reply='已'+(p.level?'显示':'隐藏')+'关注级别筛选。';filters.level=[]}
+if(!reply)reply='已保存这条项目需求。本地演示支持“隐藏关注级别”“添加关注级别”或“移除预算执行动作”。';
+p.turns.push(['user',[msg,fileName].filter(Boolean).join('\n')],['ai',reply]);fileName=fileTitle=instruction='';save();if(firstBuild)previewOpen=true;render();if(firstBuild)$('closePreview').focus();else $('prompt').focus()}
+function filtered(){return source.filter(r=>(!filters.shop.length||filters.shop.includes(r[2]))&&(!cfg().level||!filters.level.length||filters.level.includes(r[3])))}
+function filterBox(k,label){const single=k==='period',selected=filters[k],active=single?selected!=='近 7 天':selected.length>0;
+const caption=single?selected:label+(active?' · '+selected.length:'');
+return '<div class="filter"><button class="filter-btn '+(active?'on ':'')+(opened===k?'open':'')+'" aria-expanded="'+(opened===k)+'" onclick="toggleFilter(\''+k+'\')">'+esc(caption)+icon('down')+'</button>'+(opened===k?'<div class="pop">'+choices[k].map((v,i)=>{const on=single?selected===v:selected.includes(v);return '<button aria-pressed="'+on+'" onclick="choose(\''+k+'\','+i+')">'+(on?'✓　':'　　')+v+'</button>'}).join('')+'</div>':'')+'</div>'}
+function toggleFilter(k){opened=opened===k?'':k;drawBoard()}
+function choose(k,i){const v=choices[k][i];if(k==='period'){filters[k]=v;opened=''}else{filters[k]=filters[k].includes(v)?filters[k].filter(x=>x!==v):[...filters[k],v]}drawBoard()}
+function resetFilters(){Object.assign(filters,{shop:[],level:[],period:'近 7 天'});opened='';drawBoard()}
+document.addEventListener('click',e=>{if(opened&&!e.target.closest('.filter')){opened='';drawBoard()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){opened='';drawBoard()}});
+const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
+function series(r){const idx=source.indexOf(r);const weights=[.09,.14,.12,.11,.19,.15,.2];const week=weights.map((_,i)=>weights[(i+idx)%7]*r[7]);return filters.period==='近 7 天'?week:[...week.map(n=>n*.82),...week]}
+function trend(rows){const days=filters.period==='近 7 天'?7:14,values=Array.from({length:days},(_,i)=>rows.reduce((s,r)=>s+series(r)[i],0)),max=Math.ceil(Math.max(1,...values)/50)*50;
+const pts=values.map((v,i)=>(i*600/(days-1)).toFixed(1)+','+(96-v/max*88).toFixed(1)).join(' ');
+return '<div class="data-card" data-module="trend" data-content><div class="card-head"><h3>广告花费趋势</h3><span class="legend"><i></i> 广告花费 · USD</span></div><div class="chart"><small>'+money(max)+'</small><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="所选范围每日广告花费趋势"><defs><linearGradient id="wash" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="var(--color-chart-teal)" stop-opacity=".18"/><stop offset="1" stop-color="var(--color-chart-teal)" stop-opacity=".02"/></linearGradient></defs>'+[8,52,96].map(y=>'<path d="M0 '+y+'H600" stroke="var(--line)" stroke-dasharray="4 4"/>').join('')+'<polygon points="0,96 '+pts+' 600,96" fill="url(#wash)"/><polyline points="'+pts+'" fill="none" stroke="var(--color-chart-teal)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="axis"><span>'+(days===7?'12/01':'11/24')+'</span><span>'+(days===7?'12/04':'11/30')+'</span><span>12/07</span></div></div></div>'}
+function drawBoard(){const b=$('board');if(!b)return;if(!live&&!p.ready){b.innerHTML='<div class="empty">发送第一条需求后，工作台草稿将在这里显示。</div>';return}
+const rows=filtered(),factor=filters.period==='近 7 天'?1:1.82,spend=rows.reduce((n,r)=>n+r[7]*factor,0),sales=rows.reduce((n,r)=>n+r[7]*factor/(r[6]/100),0);
+const kind=cfg().kind;
+const stats='<div class="stats" data-module="stats" data-content>'+[['广告花费',money(spend)],['广告销售额',money(sales)],['ACOS',sales?(spend/sales*100).toFixed(1)+'%':'—']].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>';
+const table='<section class="data-card" data-feature-id="F005" data-module="products" data-content><div class="card-head"><h3>ASIN 诊断</h3><small>'+rows.length+' 个 ASIN</small></div><div class="scroll-table"><table><thead><tr><th>商品 / ASIN</th><th>关注级别</th><th>ACOS</th><th>操作</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+r[1]+'</strong><small>'+r[0]+'</small></td><td><span class="chip '+(r[3]==='优先关注'?'warn':'')+'">'+r[3]+'</span></td><td>'+r[6]+'%</td><td><button class="link" onclick="diagnose('+source.indexOf(r)+')">查看诊断</button></td></tr>').join('')+'</tbody></table></div>'+(!rows.length?'<p class="empty">没有符合条件的 ASIN。</p>':'')+'</section>';
+let content;
+if(kind==='weekly'){
+  const weeklySpend=rows.reduce((sum,row)=>sum+row[7],0);
+  content='<div class="data-card" data-content data-module="review"><div class="card-head"><h3>本周投放回顾</h3><small>12/01 – 12/07</small></div><div class="report-note">'+(rows.length?'本周广告花费 '+money(weeklySpend)+'，覆盖 '+rows.length+' 个 ASIN。上周同期花费 '+money(weeklySpend*.82)+'，本周增长 22.0%。':'当前筛选范围没有投放记录。')+'</div></div><div class="data-card" data-content data-module="stores"><div class="card-head"><h3>分店铺周报</h3></div><div class="scroll-table"><table><thead><tr><th>店铺</th><th>本周花费</th><th>上周花费</th><th>ASIN 数</th></tr></thead><tbody>'+choices.shop.map(shop=>{const items=rows.filter(row=>row[2]===shop);if(!items.length)return '';const cost=items.reduce((sum,row)=>sum+row[7],0);return '<tr><td>'+shop+'</td><td>'+money(cost)+'</td><td>'+money(cost*.82)+'</td><td>'+items.length+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+}else if(kind==='products'){
+  content=table;
+}else{
+  content=stats+trend(rows)+table;
+}
+b.dataset.featureId='F004';
+b.innerHTML='<div class="board-top" data-module="heading"><h2>'+esc(kind==='weekly'?'周度投放概览':kinds[kind].heading)+'</h2></div><div class="filters" data-module="filters">'+filterBox('shop','店铺')+(kind==='weekly'?'':filterBox('period','日期'))+(cfg().level?filterBox('level','关注级别'):'')+'<button class="muted" onclick="resetFilters()">重置</button></div>'+content;
+decorateModules(b);
+
+}
+function publishDialog(){if(p.kind!=='weekly'&&p.action&&!p.write){dlg('暂时无法发布','<div class="value-box">预算执行动作缺少「广告活动预算写入」接口。研发接入后可发布完整版本，也可以移除执行动作，发布查询和诊断。</div><button class="control" onclick="removeAction()">移除执行动作并预览</button>');return}
+  dlg('发布工作台',`<small>微诚客户空间 · 版本 v${(p.live?.v||0)+1}</small>
+    <div class="value-box">本次发布项目<strong>${esc(p.name)}</strong></div>
+    ${memberPicker(p)}
+    <label><input id="previewAccepted" type="checkbox"> 已预览并确认本次变更</label>
+    <div class="dialog-actions"><button class="control" onclick="modal.close()">取消</button>
+    <button class="control primary" id="confirmRelease" disabled onclick="publish()">确认发布</button></div>`);
+  bindMemberPicker();
+}
+
+function projectMembers(item){return item.live?.members??item.members??[]}
+
+function editProjectMembers(item){
+  dlg('编辑可见人员',`<div class="value-box"><strong>${esc(item.name)}</strong>
+    <small>${item.live?'保存后立即更新已发布工作台的可见人员。':'首次发布时将带入所选人员。'}</small></div>
+    ${memberPicker(item)}
+    <div class="dialog-actions"><button class="control" onclick="showProjects()">取消</button>
+    <button class="control primary" id="saveMembers">保存</button></div>`);
+  bindMemberPicker();
+  $('saveMembers').onclick=()=>{
+    const latest=load(key,projects).find(entry=>entry.id===item.id);
+    if(!latest){location.reload();return}
+    const members=chosenMembers();
+    if(!members.length)return;
+    if(latest.live)latest.live.members=members;
+    else latest.members=members;
+    if(save(latest)){
+      Object.assign(item,latest);
+      showProjects();
+    }
+  };
+}
+
+function memberPicker(item){
+  const selected=releaseMembers(projectMembers(item));
+  const branches=Object.entries(memberDirectory).map(([group,people])=>`
+    <details><summary>${esc(group)}</summary>${people.map(person=>`
+      <button type="button" data-member="${person.id}" aria-pressed="${selected.includes(person)}">
+        <span aria-hidden="true">${selected.includes(person)?'☑':'☐'}</span> ${esc(person.name)}
+      </button>`).join('')}</details>`).join('');
+  return `<div class="filter member-picker">
+      <button class="filter-btn" id="memberTrigger" aria-expanded="false" aria-controls="memberOptions"><span></span>${icon('down')}</button>
+      <div class="pop" id="memberOptions" hidden>${branches}</div>
+    </div>
+    <small id="memberSummary" aria-live="polite"></small>`;
+}
+function bindMemberPicker(){
+  $('memberTrigger').onclick=()=>setMemberMenu($('memberOptions').hidden);
+  $('memberOptions').onclick=event=>{
+    const option=event.target.closest('[data-member]');
+    if(!option)return;
+    const active=option.getAttribute('aria-pressed')!=='true';
+    option.setAttribute('aria-pressed',String(active));
+    option.firstElementChild.textContent=active?'☑':'☐';
+    updateReleaseForm();
+  };
+  if($('previewAccepted'))$('previewAccepted').onchange=updateReleaseForm;
+  updateReleaseForm();
+}
+
+const memberDirectory={
+  '微诚运营组':[{id:'ops-01',name:'陈晨'},{id:'ops-02',name:'林悦'},{id:'ops-03',name:'周扬'}],
+  '微诚主管组':[{id:'mgr-01',name:'李敏'},{id:'mgr-02',name:'王宁'}]
+};
+function releaseMembers(saved){
+  // Older releases stored whole groups. Resolve them to people when editing.
+  return Object.entries(memberDirectory).flatMap(([group,people])=>
+    people.filter(person=>saved.includes(group)||saved.includes(person.id)));
+}
+function chosenMembers(){
+  return [...$('memberOptions').querySelectorAll('[aria-pressed="true"]')].map(option=>option.dataset.member);
+}
+function updateReleaseForm(){
+  const members=releaseMembers(chosenMembers());
+  $('memberTrigger').firstElementChild.textContent='可见成员'+(members.length?' · '+members.length:'');
+  $('memberTrigger').classList.toggle('on',members.length>0);
+  $('memberSummary').textContent=members.length?'已选：'+members.map(person=>person.name).join('、'):'请展开部门，选择至少一位可见成员。';
+  if($('saveMembers'))$('saveMembers').disabled=!members.length;
+  if($('confirmRelease'))$('confirmRelease').disabled=!members.length||!$('previewAccepted').checked;
+}
+function setMemberMenu(open){
+  $('memberOptions').hidden=!open;
+  $('memberTrigger').classList.toggle('open',open);
+  $('memberTrigger').setAttribute('aria-expanded',String(open));
+}
+document.addEventListener('click',event=>{
+  if($('memberOptions')&&!event.target.closest('.member-picker'))setMemberMenu(false);
+});
+$('modal').addEventListener('cancel',event=>{
+  if($('memberOptions')&&!$('memberOptions').hidden){
+    event.preventDefault();
+    setMemberMenu(false);
+    $('memberTrigger').focus();
+  }
+});
+function removeAction(){p.action=false;p.turns.push(['ai','已移除预算执行，保留查询和诊断。']);save();$('modal').close();render()}
+function publish(){
+  const members=chosenMembers();
+  if(!$('previewAccepted').checked||!members.length)return;
+  p.live={name:p.name,modules:structuredClone(p.modules||{}),kind:p.kind,templateRevision:p.templateRevision,v:(p.live?.v||0)+1,action:p.action,level:p.level,members};save();sessionStorage.setItem('xz-workbench-published',p.id);location.assign(url(p.id).split('#')[0])}
+function published(){dlg('工作台已发布','<span class="status success">发布成功 · v'+p.live.v+'</span><strong>'+esc(p.name)+'</strong><p>可见成员：'+releaseMembers(p.live.members).map(person=>esc(person.name)).join('、')+'。运营可从客户空间侧栏进入工作台。</p><div class="dialog-actions"><button class="control" onclick="modal.close()">继续搭建</button><a class="control primary" href="'+esc(url(p.id,true).split('#')[0])+'">打开运营工作台 →</a></div>')}
+const receiptKey='xz-workbench-budget-receipts-v1';
+function receipt(i){return load(receiptKey,{})[source[i][0]]}
+function diagnose(i){const r=source[i],done=receipt(i),amount=done?done.to:r[4],campaign='SP · '+r[1]+' · 精准匹配';let action='';
+if(cfg().action){if(done){action='<div class="record"><span class="status success">执行成功</span><p>'+esc(done.actor)+' · '+esc(done.time)+'</p><p>日预算 '+money(done.from)+' → '+money(done.to)+' · 本地模拟回执</p></div>'}else{action='<div class="value-box"><small>建议日预算 · USD</small><strong>'+money(amount)+' → '+money(r[5])+'</strong><span>'+campaign+'</span></div><div class="dialog-actions"><button class="control primary" onclick="confirmBudget('+i+')">'+(live?'执行建议':'试算预算调整')+'</button></div>'}}
+dlg('ASIN 广告诊断','<div><h3>'+r[1]+'</h3><small>'+r[0]+' · '+r[2]+'</small></div><div class="record"><strong>预算受限，投放效率达标</strong><p>所选周期 ACOS 为 '+r[6]+'%，低于目标 25%。该活动多次提前耗尽日预算，建议提高上限以延长投放时段。</p></div>'+action)}
+function confirmBudget(i){const r=source[i];if(!live){dlg('预算试算结果','<span class="status success">试算通过</span><div class="value-box"><small>预计日预算上限</small><strong>'+money(r[4])+' → '+money(r[5])+'</strong>每日可用预算增加 '+money(r[5]-r[4])+'。</div><p>草稿试算仅展示变更效果。</p><button class="control" onclick="modal.close()">返回预览</button>');return}
+dlg('确认调整日预算','<p>'+r[2]+' · SP · '+r[1]+' · 精准匹配</p><div class="value-box"><small>日预算 · USD</small><strong>'+money(r[4])+' → '+money(r[5])+'</strong></div><small>本地演示将生成一条模拟执行回执。</small><div class="dialog-actions"><button class="control" onclick="diagnose('+i+')">返回</button><button class="control primary" onclick="executeBudget('+i+')">确认调整</button></div>')}
+function executeBudget(i){const records=load(receiptKey,{}),r=source[i];if(records[r[0]]){dlg('建议已过期','<p>这笔预算已调整。重新获取诊断可查看最新预算与执行记录。</p><button class="control" onclick="diagnose('+i+')">重新获取诊断</button>');return}
+records[r[0]]={from:r[4],to:r[5],actor:document.querySelector('.user-name')?.textContent||'当前成员',time:new Date().toLocaleString('zh-CN',{hour12:false})};localStorage.setItem(receiptKey,JSON.stringify(records));diagnose(i)}
+window.addEventListener('storage',event=>{
+  if(event.key!==key)return;
+  projects=load(key,[]);
+  const current=p?.id;
+  p=projects.find(item=>item.id===current);
+  if(!params.has('project')&&!p)p=live?projects.find(item=>item.live):projects[0];
+  if(current!==p?.id){previewOpen=false;instruction=fileName=fileTitle=''}
+  if($('modal').open)$('modal').close();
+  render();
+});
+
+render();
+if(!live&&p?.live&&sessionStorage.getItem('xz-workbench-published')===p.id){sessionStorage.removeItem('xz-workbench-published');published()}
+</script></body></html>
